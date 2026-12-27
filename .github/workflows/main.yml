@@ -1,0 +1,28 @@
+name: Build Core2 BT Firmware
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Build M5Stack Core2 .bin
+        working-directory: firmware
+        run: pio run -e m5stack-core2
+      - name: Upload firmware.bin
+        uses: actions/upload-artifact@v4
+        with:
+          name: core2-bt-remote-bin
+          path: |
+            firmware/.pio/build/m5stack-core2/firmware.bin
+            firmware/.pio/build/m5stack-core2/bootloader.bin
+            firmware/.pio/build/m5stack-core2/partitions.bin
